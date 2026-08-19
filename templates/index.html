@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TruthLens — AI News Intelligence</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #050713;
+    --card: rgba(14, 18, 35, .78);
+    --border: rgba(255,255,255,.09);
+    --text: #f7f8ff;
+    --muted: #8993ad;
+    --primary: #7777ff;
+    --cyan: #54d9ff;
+    --green: #45e6a5;
+    --red: #ff6485;
+    --yellow: #ffc857;
+}
+
+body {
+    min-height: 100vh;
+    color: var(--text);
+    font-family:
+        Inter,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    background:
+        radial-gradient(circle at 8% 8%, rgba(95,85,255,.18), transparent 27%),
+        radial-gradient(circle at 92% 18%, rgba(50,210,255,.11), transparent 25%),
+        radial-gradient(circle at 50% 100%, rgba(130,70,255,.12), transparent 30%),
+        var(--bg);
+}
+
+button,
+textarea,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.orb {
+    position: fixed;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .18;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.orb.one {
+    background: #6861ff;
+    top: -100px;
+    left: -70px;
+}
+
+.orb.two {
+    background: #00c8ff;
+    right: -100px;
+    top: 48%;
+}
+
+
+/* NAVBAR */
+
+.navbar {
+    width: min(1120px, calc(100% - 32px));
+    margin: 20px auto;
+    padding: 13px 16px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border: 1px solid var(--border);
+    border-radius: 17px;
+
+    background: rgba(9,13,27,.75);
+    backdrop-filter: blur(20px);
+
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 850;
+}
+
+.brand-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+
+    display: grid;
+    place-items: center;
+
+    background: linear-gradient(135deg,#7373ff,#46d8ff);
+    box-shadow: 0 8px 25px rgba(90,100,255,.35);
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #8b95af;
+    font-size: 11px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+}
+
+
+/* HERO */
+
+.hero {
+    width: min(900px, calc(100% - 32px));
+    margin: 65px auto 40px;
+    text-align: center;
+}
+
+.eyebrow {
+    display: inline-flex;
+    padding: 8px 13px;
+    border-radius: 50px;
+
+    background: rgba(124,124,255,.08);
+    border: 1px solid rgba(124,124,255,.2);
+
+    color: #aaaaff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.hero h1 {
+    margin-top: 20px;
+
+    font-size: clamp(48px, 8vw, 82px);
+    line-height: .95;
+    letter-spacing: -5px;
+    font-weight: 950;
+
+    background:
+        linear-gradient(
+            110deg,
+            #fff,
+            #aaaaff 50%,
+            #67ddff
+        );
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: 22px auto 0;
+
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+
+/* MAIN */
+
+.wrapper {
+    width: min(1050px, calc(100% - 32px));
+    margin: auto;
+}
+
+
+/* MODE NAV */
+
+.mode-switch {
+    display: flex;
+    gap: 5px;
+
+    padding: 5px;
+    margin-bottom: 14px;
+
+    border-radius: 15px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid var(--border);
+}
+
+.mode-switch button {
+    flex: 1;
+    padding: 13px;
+
+    border: none;
+    border-radius: 11px;
+
+    color: #737d98;
+    background: transparent;
+
+    font-weight: 750;
+    transition: .25s;
+}
+
+.mode-switch button:hover {
+    color: white;
+}
+
+.mode-switch button.active {
+    color: white;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124,124,255,.25),
+            rgba(84,217,255,.09)
+        );
+
+    box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.07);
+}
+
+
+/* GLASS */
+
+.glass {
+    padding: 27px;
+
+    border: 1px solid var(--border);
+    border-radius: 24px;
+
+    background: var(--card);
+    backdrop-filter: blur(25px);
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.35);
+}
+
+
+/* INPUT */
+
+.input-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 11px;
+}
+
+.input-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.input-icon {
+    width: 30px;
+    height: 30px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 9px;
+    background: rgba(124,124,255,.12);
+}
+
+.counter {
+    color: #65708b;
+    font-size: 11px;
+}
+
+textarea {
+    width: 100%;
+    height: 245px;
+
+    resize: vertical;
+
+    padding: 19px;
+
+    border-radius: 17px;
+    border: 1px solid #252c43;
+
+    outline: none;
+
+    background: rgba(3,6,15,.75);
+    color: white;
+
+    line-height: 1.75;
+    font-size: 14px;
+
+    transition: .3s;
+}
+
+textarea::placeholder {
+    color: #505a75;
+}
+
+textarea:focus {
+    border-color: rgba(124,124,255,.75);
+
+    box-shadow:
+        0 0 0 4px rgba(124,124,255,.08),
+        0 0 35px rgba(124,124,255,.08);
+}
+
+
+/* BUTTON */
+
+.analyze {
+    width: 100%;
+    margin-top: 14px;
+    padding: 16px;
+
+    border: none;
+    border-radius: 14px;
+
+    color: white;
+    font-weight: 850;
+
+    background:
+        linear-gradient(
+            100deg,
+            #6767ff,
+            #8266ff,
+            #3ccfff
+        );
+
+    background-size: 200% 100%;
+
+    box-shadow:
+        0 12px 35px rgba(92,91,255,.25);
+
+    transition: .3s;
+}
+
+.analyze:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 18px 45px rgba(92,91,255,.4);
+}
+
+
+/* REPORT */
+
+.report {
+    margin-top: 25px;
+
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.055),
+            rgba(255,255,255,.015)
+        );
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    overflow: hidden;
+
+    animation: reportIn .55s ease;
+}
+
+@keyframes reportIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* REPORT HEADER */
+
+.report-header {
+    padding: 25px;
+
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.report-kicker {
+    color: #7f89a4;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.report-id {
+    margin-top: 6px;
+    color: #69738d;
+    font-size: 10px;
+    font-family: monospace;
+}
+
+.verdict {
+    margin-top: 15px;
+    font-size: 31px;
+    font-weight: 950;
+}
+
+.verdict.real {
+    color: var(--green);
+}
+
+.verdict.fake {
+    color: var(--red);
+}
+
+.generated {
+    margin-top: 6px;
+    color: #68728b;
+    font-size: 10px;
+}
+
+
+/* CONFIDENCE */
+
+.confidence-wrap {
+    min-width: 125px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.confidence-circle {
+    --confidence: 0%;
+
+    width: 108px;
+    height: 108px;
+
+    border-radius: 50%;
+
+    display: grid;
+    place-items: center;
+
+    position: relative;
+
+    background:
+        conic-gradient(
+            var(--primary) var(--confidence),
+            #1a2033 0
+        );
+}
+
+.confidence-circle::before {
+    content: "";
+
+    position: absolute;
+
+    width: 84px;
+    height: 84px;
+
+    border-radius: 50%;
+
+    background: #0c1020;
+}
+
+.confidence-value {
+    position: relative;
+    z-index: 2;
+
+    font-size: 17px;
+    font-weight: 900;
+}
+
+
+/* REPORT BODY */
+
+.report-body {
+    padding: 25px;
+}
+
+.section {
+    margin-top: 26px;
+}
+
+.section:first-child {
+    margin-top: 0;
+}
+
+.section-title {
+    margin-bottom: 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    font-weight: 850;
+}
+
+
+/* STAT GRID */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 9px;
+}
+
+.stat {
+    padding: 15px;
+
+    border-radius: 14px;
+
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.055);
+}
+
+.stat-name {
+    color: #69738d;
+
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.stat-value {
+    margin-top: 6px;
+
+    font-size: 20px;
+    font-weight: 900;
+}
+
+
+/* SIGNALS */
+
+.signal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 13px;
+    margin-top: 7px;
+
+    border-radius: 11px;
+
+    background: rgba(255,255,255,.025);
+
+    color: #a0a9c0;
+
+    font-size: 12px;
+}
+
+.signal-dot {
+    width: 7px;
+    height: 7px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+}
+
+.signal.warning .signal-dot {
+    background: var(--yellow);
+    box-shadow: 0 0 10px var(--yellow);
+}
+
+.signal.neutral .signal-dot {
+    background: #7c7cff;
+    box-shadow: 0 0 10px #7c7cff;
+}
+
+
+/* FEATURES */
+
+.feature-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.feature {
+    padding: 8px 11px;
+
+    border-radius: 50px;
+
+    background: rgba(124,124,255,.08);
+
+    border: 1px solid rgba(124,124,255,.14);
+
+    color: #b2b4ff;
+
+    font-size: 11px;
+}
+
+.feature strong {
+    color: #747cff;
+}
+
+.feature.negative {
+    color: #82dfff;
+    background: rgba(84,217,255,.06);
+    border-color: rgba(84,217,255,.12);
+}
+
+
+/* TIMELINE */
+
+.timeline {
+    position: relative;
+    margin-left: 7px;
+    padding-left: 27px;
+}
+
+.timeline::before {
+    content: "";
+
+    position: absolute;
+
+    left: 4px;
+    top: 8px;
+    bottom: 8px;
+
+    width: 1px;
+
+    background:
+        linear-gradient(
+            to bottom,
+            #7477ff,
+            rgba(116,119,255,.08)
+        );
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 21px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-dot {
+    position: absolute;
+
+    left: -27px;
+    top: 2px;
+
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+
+    background: #7777ff;
+
+    box-shadow:
+        0 0 13px rgba(119,119,255,.8);
+}
+
+.timeline-title {
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.timeline-description {
+    margin-top: 3px;
+
+    color: #69738e;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* READABILITY */
+
+.readability {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.read-card {
+    padding: 17px;
+
+    border-radius: 14px;
+
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.055);
+}
+
+.read-label {
+    color: #69738d;
+    font-size: 9px;
+    text-transform: uppercase;
+}
+
+.read-value {
+    margin-top: 7px;
+
+    font-size: 19px;
+    font-weight: 850;
+}
+
+
+/* RESPONSIBLE AI */
+
+.responsible {
+    padding: 16px;
+
+    border-radius: 14px;
+
+    background: rgba(255,190,70,.045);
+
+    border:
+        1px solid rgba(255,190,70,.11);
+
+    color: #9b947e;
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* ACTIONS */
+
+.report-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+
+    margin-top: 22px;
+}
+
+.action-btn {
+    padding: 13px;
+
+    border-radius: 12px;
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    background: rgba(255,255,255,.04);
+
+    color: #aeb6ca;
+
+    font-weight: 750;
+
+    transition: .25s;
+}
+
+.action-btn:hover {
+    color: white;
+    background: rgba(255,255,255,.07);
+}
+
+.action-btn.primary {
+    border: none;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            100deg,
+            #6262ff,
+            #3bbfe8
+        );
+}
+
+
+/* URL */
+
+.url-panel,
+.analytics {
+    display: none;
+}
+
+.url-panel.active,
+.analytics.active {
+    display: block;
+}
+
+.url-input {
+    width: 100%;
+
+    padding: 17px;
+
+    border-radius: 13px;
+
+    border: 1px solid #252c43;
+
+    outline: none;
+
+    background: rgba(3,6,15,.75);
+    color: white;
+}
+
+.url-input:focus {
+    border-color: var(--primary);
+}
+
+
+/* ANALYTICS */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+}
+
+.analytics-card {
+    padding: 20px;
+
+    border-radius: 15px;
+
+    background: rgba(255,255,255,.035);
+
+    border: 1px solid rgba(255,255,255,.06);
+}
+
+.analytics-number {
+    margin-top: 7px;
+
+    font-size: 29px;
+    font-weight: 900;
+}
+
+
+/* HIGHLIGHTED TEXT */
+
+.highlight-box {
+    padding: 18px;
+
+    border-radius: 14px;
+
+    background: rgba(3,6,15,.55);
+
+    border: 1px solid rgba(255,255,255,.06);
+
+    color: #aab2c7;
+
+    font-size: 12px;
+    line-height: 2;
+}
+
+.highlight-word {
+    padding: 3px 6px;
+
+    border-radius: 5px;
+
+    color: #d6d7ff;
+
+    background: rgba(119,119,255,.18);
+
+    border: 1px solid rgba(119,119,255,.25);
+}
+
+
+/* TECHNOLOGY */
+
+.tech {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+
+    margin: 22px 0;
+}
+
+.tech span {
+    padding: 7px 11px;
+
+    border-radius: 50px;
+
+    background: rgba(255,255,255,.035);
+
+    border: 1px solid rgba(255,255,255,.06);
+
+    color: #707a95;
+
+    font-size: 10px;
+}
+
+
+/* FOOTER */
+
+.footer {
+    padding-bottom: 30px;
+
+    text-align: center;
+
+    color: #4f5870;
+    font-size: 10px;
+}
+
+
+/* MOBILE */
+
+@media(max-width:700px) {
+
+    .hero h1 {
+        letter-spacing: -3px;
+    }
+
+    .glass {
+        padding: 17px;
+    }
+
+    .report-header {
+        flex-direction: column;
+    }
+
+    .confidence-wrap {
+        justify-content: flex-start;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mode-switch {
+        flex-direction: column;
+    }
+
+    .report-actions {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="orb one"></div>
+<div class="orb two"></div>
+
+
+<!-- NAVBAR -->
+
+<nav class="navbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            ◈
+        </div>
+
+        TruthLens
+
+    </div>
+
+    <div class="status">
+
+        <span class="status-dot"></span>
+
+        Model Online
+
+    </div>
+
+</nav>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="eyebrow">
+        ✦ MACHINE LEARNING INTELLIGENCE
+    </div>
+
+    <h1>
+        See beyond<br>
+        the headline.
+    </h1>
+
+    <p>
+        Analyze news content using machine learning,
+        linguistic signals and explainable model features.
+    </p>
+
+</section>
+
+
+<main class="wrapper">
+
+
+<!-- MODES -->
+
+<div class="mode-switch">
+
+    <button
+        class="active"
+        onclick="switchMode('article', this)"
+    >
+        📰 Article Analysis
+    </button>
+
+    <button
+        onclick="switchMode('url', this)"
+    >
+        🌐 URL Analysis
+    </button>
+
+    <button
+        onclick="switchMode('analytics', this)"
+    >
+        📊 Analytics
+    </button>
+
+</div>
+
+
+<div class="glass">
+
+
+<!-- ARTICLE PANEL -->
+
+<div id="article">
+
+
+<form method="POST">
+
+    <div class="input-header">
+
+        <div class="input-title">
+
+            <div class="input-icon">
+                ✎
+            </div>
+
+            News Content
+
+        </div>
+
+        <span
+            class="counter"
+            id="counter"
+        >
+            0 characters
+        </span>
+
+    </div>
+
+
+    <textarea
+        id="news"
+        name="news"
+        placeholder="Paste a news article or headline here..."
+        required
+    >{{ submitted_text }}</textarea>
+
+
+    <button
+        class="analyze"
+        type="submit"
+    >
+        🔎 Generate Investigation Report →
+    </button>
+
+</form>
+
+
+{% if result %}
+
+<!-- ================================================= -->
+<!-- INVESTIGATION REPORT -->
+<!-- ================================================= -->
+
+<div class="report" id="investigationReport">
+
+
+<!-- REPORT HEADER -->
+
+<div class="report-header">
+
+    <div>
+
+        <div class="report-kicker">
+            TRUTHLENS • AI INVESTIGATION REPORT
+        </div>
+
+        <div class="report-id">
+            {{ result.report_id }}
+        </div>
+
+
+        <div class="
+            verdict
+            {% if result.prediction == 'REAL NEWS' %}
+                real
+            {% else %}
+                fake
+            {% endif %}
+        ">
+
+            {% if result.prediction == 'REAL NEWS' %}
+                🟢 LIKELY REAL NEWS
+            {% else %}
+                🔴 LIKELY FAKE NEWS
+            {% endif %}
+
+        </div>
+
+
+        <div class="generated">
+            Generated {{ result.generated_at }}
+        </div>
+
+    </div>
+
+
+    <div class="confidence-wrap">
+
+        <div
+            class="confidence-circle"
+            style="--confidence: {{ result.confidence }}%;"
+        >
+
+            <div class="confidence-value">
+                {{ result.confidence }}%
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="report-body">
+
+
+<!-- ARTICLE PROFILE -->
+
+<div class="section">
+
+    <div class="section-title">
+        📊 Article Profile
+    </div>
+
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <div class="stat-name">
+                Words
+            </div>
+
+            <div class="stat-value">
+                {{ result.stats.words }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-name">
+                Characters
+            </div>
+
+            <div class="stat-value">
+                {{ result.stats.characters }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-name">
+                Sentences
+            </div>
+
+            <div class="stat-value">
+                {{ result.stats.sentences }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-name">
+                Paragraphs
+            </div>
+
+            <div class="stat-value">
+                {{ result.stats.paragraphs }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-name">
+                Avg Word
+            </div>
+
+            <div class="stat-value">
+                {{ result.stats.average_word_length }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-name">
+                Uppercase
+            </div>
+
+            <div class="stat-value">
+                {{ result.stats.uppercase_words }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-name">
+                Exclamations
+            </div>
+
+            <div class="stat-value">
+                {{ result.stats.exclamations }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-name">
+                Questions
+            </div>
+
+            <div class="stat-value">
+                {{ result.stats.questions }}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- READABILITY -->
+
+<div class="section">
+
+    <div class="section-title">
+        📖 Readability
+    </div>
+
+
+    <div class="readability">
+
+        <div class="read-card">
+
+            <div class="read-label">
+                Words / Sentence
+            </div>
+
+            <div class="read-value">
+                {{ result.readability.words_per_sentence }}
+            </div>
+
+        </div>
+
+
+        <div class="read-card">
+
+            <div class="read-label">
+                Reading Profile
+            </div>
+
+            <div class="read-value">
+                {{ result.readability.reading_level }}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SIGNALS -->
+
+<div class="section">
+
+    <div class="section-title">
+        🧠 Linguistic Signals
+    </div>
+
+
+    {% for signal in result.signals %}
+
+    <div class="signal {{ signal.type }}">
+
+        <span class="signal-dot"></span>
+
+        <span>
+            {{ signal.text }}
+        </span>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- MODEL FEATURES -->
+
+<div class="section">
+
+    <div class="section-title">
+        🔬 Model-Influential Terms
+    </div>
+
+
+    <div class="feature-grid">
+
+        {% for feature in result.influential_features %}
+
+        <span class="feature
+            {% if feature.score < 0 %}
+                negative
+            {% endif %}
+        ">
+
+            {% if feature.score > 0 %}
+                + 
+            {% else %}
+                −
+            {% endif %}
+
+            {{ feature.word }}
+
+            <strong>
+                {{ "%.4f"|format(feature.score|abs) }}
+            </strong>
+
+        </span>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- HIGHLIGHTED TERMS -->
+
+{% if result.highlighted_terms %}
+
+<div class="section">
+
+    <div class="section-title">
+        ✨ Terms Found in Article
+    </div>
+
+
+    <div class="highlight-box">
+
+        {% for term in result.highlighted_terms %}
+
+        <span class="highlight-word">
+            {{ term.word }}
+        </span>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- TIMELINE -->
+
+<div class="section">
+
+    <div class="section-title">
+        📈 Analysis Timeline
+    </div>
+
+
+    <div class="timeline">
+
+        {% for item in result.timeline %}
+
+        <div class="timeline-item">
+
+            <span class="timeline-dot"></span>
+
+            <div class="timeline-title">
+
+                ✓ {{ item.title }}
+
+            </div>
+
+            <div class="timeline-description">
+
+                {{ item.description }}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- PROCESSING -->
+
+<div class="section">
+
+    <div class="section-title">
+        ⚡ System Performance
+    </div>
+
+
+    <div class="signal">
+
+        <span class="signal-dot"></span>
+
+        Analysis completed in
+        <strong>
+            {{ result.processing_time_ms }} ms
+        </strong>
+
+    </div>
+
+</div>
+
+
+<!-- RESPONSIBLE AI -->
+
+<div class="section">
+
+    <div class="responsible">
+
+        <strong>⚠ Responsible AI Notice</strong>
+
+        <br>
+
+        {{ result.responsible_ai }}
+
+    </div>
+
+</div>
+
+
+<!-- ACTIONS -->
+
+<div class="report-actions">
+
+    <button
+        class="action-btn primary"
+        onclick="downloadReport()"
+    >
+        📄 Download Investigation Report
+    </button>
+
+
+    <button
+        class="action-btn"
+        onclick="copyReportId()"
+    >
+        🔗 Copy Report ID
+    </button>
+
+</div>
+
+
+</div>
+
+</div>
+
+{% endif %}
+
+</div>
+
+
+<!-- URL PANEL -->
+
+<div id="url" class="url-panel">
+
+    <div class="input-header">
+
+        <div class="input-title">
+
+            <div class="input-icon">
+                ◎
+            </div>
+
+            Article URL
+
+        </div>
+
+    </div>
+
+
+    <input
+        id="urlInput"
+        class="url-input"
+        type="url"
+        placeholder="https://example.com/news/article"
+    >
+
+
+    <button
+        class="analyze"
+        onclick="analyzeURL()"
+    >
+        🌐 Analyze Article URL →
+    </button>
+
+
+    <div id="urlResult"></div>
+
+</div>
+
+
+<!-- ANALYTICS PANEL -->
+
+<div id="analytics" class="analytics">
+
+    <div class="input-title">
+
+        <div class="input-icon">
+            ◫
+        </div>
+
+        Session Analytics
+
+    </div>
+
+
+    <br>
+
+
+    <div class="analytics-grid">
+
+        <div class="analytics-card">
+
+            <div class="stat-name">
+                Total Investigations
+            </div>
+
+            <div
+                class="analytics-number"
+                id="totalAnalyses"
+            >
+                0
+            </div>
+
+        </div>
+
+
+        <div class="analytics-card">
+
+            <div class="stat-name">
+                Real
+            </div>
+
+            <div
+                class="analytics-number"
+                id="realCount"
+            >
+                0
+            </div>
+
+        </div>
+
+
+        <div class="analytics-card">
+
+            <div class="stat-name">
+                Fake
+            </div>
+
+            <div
+                class="analytics-number"
+                id="fakeCount"
+            >
+                0
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="section">
+
+        <div class="section-title">
+            🕘 Recent Investigations
+        </div>
+
+        <div id="history"></div>
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+<!-- TECHNOLOGIES -->
+
+<div class="tech">
+
+    <span>Python</span>
+    <span>Flask</span>
+    <span>Scikit-learn</span>
+    <span>TF-IDF</span>
+    <span>Logistic Regression</span>
+    <span>Explainable ML</span>
+    <span>NLP</span>
+
+</div>
+
+
+<div class="footer">
+
+    TruthLens © 2026
+    <br>
+    AI-assisted news classification • Built with Python
+
+</div>
+
+
+</main>
+
+
+<script>
+
+
+/* =====================================================
+   MODE SWITCHING
+===================================================== */
+
+function switchMode(mode, button) {
+
+    document
+        .querySelectorAll("#article, #url, #analytics")
+        .forEach(panel => {
+
+            panel.style.display = "none";
+
+        });
+
+
+    document
+        .querySelectorAll(".mode-switch button")
+        .forEach(btn => {
+
+            btn.classList.remove("active");
+
+        });
+
+
+    button.classList.add("active");
+
+
+    document
+        .getElementById(mode)
+        .style.display = "block";
+
+
+    if (mode === "analytics") {
+
+        updateAnalytics();
+
+    }
+
+}
+
+
+/* =====================================================
+   CHARACTER COUNTER
+===================================================== */
+
+const textarea =
+    document.getElementById("news");
+
+const counter =
+    document.getElementById("counter");
+
+
+if (textarea) {
+
+    function updateCounter() {
+
+        counter.textContent =
+            textarea.value.length.toLocaleString()
+            + " characters";
+
+    }
+
+
+    textarea.addEventListener(
+        "input",
+        updateCounter
+    );
+
+
+    updateCounter();
+
+}
+
+
+/* =====================================================
+   HISTORY
+===================================================== */
+
+function getHistory() {
+
+    return JSON.parse(
+        localStorage.getItem(
+            "truthlens_history"
+        ) || "[]"
+    );
+
+}
+
+
+function saveHistory(
+    prediction,
+    confidence,
+    reportId
+) {
+
+    const history =
+        getHistory();
+
+
+    history.unshift({
+
+        prediction:
+            prediction,
+
+        confidence:
+            confidence,
+
+        reportId:
+            reportId,
+
+        time:
+            new Date()
+            .toLocaleTimeString()
+
+    });
+
+
+    localStorage.setItem(
+        "truthlens_history",
+        JSON.stringify(
+            history.slice(0, 20)
+        )
+    );
+
+}
+
+
+/* =====================================================
+   SAVE CURRENT SERVER RESULT
+===================================================== */
+
+{% if result %}
+
+saveHistory(
+
+    "{{ result.prediction }}",
+
+    {{ result.confidence }},
+
+    "{{ result.report_id }}"
+
+);
+
+{% endif %}
+
+
+/* =====================================================
+   ANALYTICS
+===================================================== */
+
+function updateAnalytics() {
+
+    const history =
+        getHistory();
+
+
+    const real =
+        history.filter(
+            item =>
+            item.prediction === "REAL NEWS"
+        ).length;
+
+
+    const fake =
+        history.filter(
+            item =>
+            item.prediction === "FAKE NEWS"
+        ).length;
+
+
+    document
+        .getElementById("totalAnalyses")
+        .textContent =
+        history.length;
+
+
+    document
+        .getElementById("realCount")
+        .textContent =
+        real;
+
+
+    document
+        .getElementById("fakeCount")
+        .textContent =
+        fake;
+
+
+    const container =
+        document.getElementById("history");
+
+
+    container.innerHTML = "";
+
+
+    history
+        .slice(0, 8)
+        .forEach(item => {
+
+            const row =
+                document.createElement("div");
+
+
+            row.className =
+                "signal";
+
+
+            row.innerHTML = `
+
+                <span class="signal-dot"></span>
+
+                <span>
+                    ${escapeHTML(item.prediction)}
+                </span>
+
+                <span
+                    style="
+                    margin-left:auto;
+                    color:#8d97b0;
+                    "
+                >
+                    ${item.confidence}%
+                </span>
+
+            `;
+
+
+            container.appendChild(row);
+
+        });
+
+}
+
+
+/* =====================================================
+   DOWNLOAD REPORT
+===================================================== */
+
+async function downloadReport() {
+
+    const report =
+        {{ result|tojson if result else 'null' }};
+
+
+    if (!report) {
+
+        alert(
+            "No investigation report available."
+        );
+
+        return;
+
+    }
+
+
+    const response =
+        await fetch(
+            "/download-report",
+            {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body:
+                    JSON.stringify(report)
+
+            }
+        );
+
+
+    if (!response.ok) {
+
+        alert(
+            "Unable to generate report."
+        );
+
+        return;
+
+    }
+
+
+    const blob =
+        await response.blob();
+
+
+    const url =
+        window.URL.createObjectURL(blob);
+
+
+    const link =
+        document.createElement("a");
+
+
+    link.href = url;
+
+
+    link.download =
+        "TruthLens_Investigation_Report.txt";
+
+
+    document.body.appendChild(link);
+
+
+    link.click();
+
+
+    link.remove();
+
+
+    window.URL.revokeObjectURL(url);
+
+}
+
+
+/* =====================================================
+   COPY REPORT ID
+===================================================== */
+
+function copyReportId() {
+
+    const report =
+        {{ result|tojson if result else 'null' }};
+
+
+    if (!report) {
+        return;
+    }
+
+
+    navigator.clipboard.writeText(
+        report.report_id
+    );
+
+
+    alert(
+        "Report ID copied: "
+        + report.report_id
+    );
+
+}
+
+
+/* =====================================================
+   URL ANALYSIS
+===================================================== */
+
+async function analyzeURL() {
+
+    const input =
+        document.getElementById(
+            "urlInput"
+        );
+
+
+    const output =
+        document.getElementById(
+            "urlResult"
+        );
+
+
+    const url =
+        input.value.trim();
+
+
+    if (!url) {
+
+        output.innerHTML = `
+
+            <div class="signal warning">
+
+                <span class="signal-dot"></span>
+
+                Please enter an article URL.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    output.innerHTML = `
+
+        <div class="signal">
+
+            <span class="signal-dot"></span>
+
+            Extracting article and generating investigation...
+
+        </div>
+
+    `;
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/analyze-url",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            url: url
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                "Unable to analyze URL."
+            );
+
+        }
+
+
+        saveHistory(
+            data.prediction,
+            data.confidence,
+            data.report_id
+        );
+
+
+        const verdictClass =
+            data.prediction === "REAL NEWS"
+            ? "real"
+            : "fake";
+
+
+        output.innerHTML = `
+
+            <div class="report">
+
+                <div class="report-header">
+
+                    <div>
+
+                        <div class="report-kicker">
+                            URL INVESTIGATION
+                        </div>
+
+                        <div class="report-id">
+                            ${escapeHTML(
+                                data.report_id
+                            )}
+                        </div>
+
+                        <div class="
+                            verdict
+                            ${verdictClass}
+                        ">
+
+                            ${data.prediction}
+
+                        </div>
+
+                        <div class="generated">
+
+                            ${escapeHTML(
+                                data.title ||
+                                "Article"
+                            )}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="confidence-wrap">
+
+                        <div
+                            class="confidence-circle"
+                            style="
+                            --confidence:
+                            ${data.confidence}%;
+                            "
+                        >
+
+                            <div class="confidence-value">
+
+                                ${data.confidence}%
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="report-body">
+
+                    <div class="section">
+
+                        <div class="section-title">
+                            📊 Article Profile
+                        </div>
+
+                        <div class="stats">
+
+                            <div class="stat">
+                                <div class="stat-name">
+                                    Words
+                                </div>
+                                <div class="stat-value">
+                                    ${data.stats.words}
+                                </div>
+                            </div>
+
+                            <div class="stat">
+                                <div class="stat-name">
+                                    Sentences
+                                </div>
+                                <div class="stat-value">
+                                    ${data.stats.sentences}
+                                </div>
+                            </div>
+
+                            <div class="stat">
+                                <div class="stat-name">
+                                    Characters
+                                </div>
+                                <div class="stat-value">
+                                    ${data.stats.characters}
+                                </div>
+                            </div>
+
+                            <div class="stat">
+                                <div class="stat-name">
+                                    Avg Word
+                                </div>
+                                <div class="stat-value">
+                                    ${data.stats.average_word_length}
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="section">
+
+                        <div class="section-title">
+                            🧠 Linguistic Signals
+                        </div>
+
+                        ${data.signals.map(signal => `
+
+                            <div class="
+                                signal
+                                ${signal.type}
+                            ">
+
+                                <span class="signal-dot"></span>
+
+                                ${escapeHTML(
+                                    signal.text
+                                )}
+
+                            </div>
+
+                        `).join("")}
+
+                    </div>
+
+
+                    <div class="section">
+
+                        <div class="section-title">
+                            🔬 Model-Influential Terms
+                        </div>
+
+                        <div class="feature-grid">
+
+                            ${data.influential_features
+                                .map(feature => `
+
+                                <span class="
+                                    feature
+                                    ${
+                                        feature.score < 0
+                                        ? "negative"
+                                        : ""
+                                    }
+                                ">
+
+                                    ${
+                                        feature.score > 0
+                                        ? "+"
+                                        : "−"
+                                    }
+
+                                    ${escapeHTML(
+                                        feature.word
+                                    )}
+
+                                </span>
+
+                            `).join("")}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="section">
+
+                        <div class="section-title">
+                            📈 Analysis Timeline
+                        </div>
+
+                        <div class="timeline">
+
+                            ${data.timeline
+                                .map(item => `
+
+                                <div class="
+                                    timeline-item
+                                ">
+
+                                    <span
+                                        class="timeline-dot"
+                                    ></span>
+
+                                    <div
+                                        class="timeline-title"
+                                    >
+                                        ✓
+                                        ${escapeHTML(
+                                            item.title
+                                        )}
+                                    </div>
+
+                                    <div
+                                        class="
+                                        timeline-description
+                                        "
+                                    >
+                                        ${escapeHTML(
+                                            item.description
+                                        )}
+                                    </div>
+
+                                </div>
+
+                            `).join("")}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="responsible">
+
+                        <strong>
+                            ⚠ Responsible AI Notice
+                        </strong>
+
+                        <br>
+
+                        ${escapeHTML(
+                            data.responsible_ai
+                        )}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+    catch(error) {
+
+        output.innerHTML = `
+
+            <div class="signal warning">
+
+                <span class="signal-dot"></span>
+
+                ${escapeHTML(
+                    error.message
+                )}
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =====================================================
+   HTML ESCAPING
+===================================================== */
+
+function escapeHTML(value) {
+
+    return String(value)
+
+        .replace(/&/g, "&amp;")
+
+        .replace(/</g, "&lt;")
+
+        .replace(/>/g, "&gt;")
+
+        .replace(/"/g, "&quot;")
+
+        .replace(/'/g, "&#039;");
+
+}
+
+</script>
+
+</body>
+</html>
